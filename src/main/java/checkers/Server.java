@@ -7,6 +7,9 @@ import java.util.ArrayList;
 import java.util.LinkedList;
 import java.util.Queue;
 
+import java.io.BufferedReader;
+import java.io.InputStreamReader; //new
+
 public class Server {
 
     //Server variables
@@ -27,9 +30,12 @@ public class Server {
         running = false;
         
     }
+    //Start the server
+    public static void main(String[] args) {
+        Server server = new Server();
+        server.startServer();
+    }
 
-
-    
     //Starts the server and begins listening for client connections
     public void startServer() {
 
@@ -43,6 +49,14 @@ public class Server {
             System.out.println("Server started on port " + PORT);
 
             //Begin accepting clients
+            Runtime.getRuntime().addShutdownHook(new Thread(this::stopServer)); //Look into this
+            
+            Runtime.getRuntime().addShutdownHook(new Thread(this::stopServer));
+            startConsoleListener();
+
+            //Begin accepting clients
+            acceptConnections();
+            
             acceptConnections();
 
         } catch (IOException e) {
@@ -138,8 +152,7 @@ public class Server {
     }
 
 
-
-    //Removes a disconnected client
+  //Removes a disconnected client
     public void removeClient(ClientHandler client) {
     	
     	// Immediately return if there is no client
@@ -164,6 +177,47 @@ public class Server {
     	
     	String name = (client.getUsername() != null) ? client.getUsername() : "A player";
     	System.out.println(name + " disconnected" + (wasWaiting ? " while waiting for an opponent" : "") + ". Connected clients: " + remaining); 
+    }
+    
+  //Listens for commands typed into the server console
+    private void startConsoleListener() {
+        Thread console = new Thread(() -> {
+            BufferedReader reader = new BufferedReader(new InputStreamReader(System.in));
+            try {
+                String line;
+                while (running && (line = reader.readLine()) != null) {
+                    switch (line.trim().toLowerCase()) {
+                        case "stop":
+                            stopServer();
+                            return;
+                        case "status":
+                            printStatus();
+                            break;
+                        case "":
+                            break;
+                        default:
+                            System.out.println("Unknown command. Available: stop, status");
+                    }
+                }
+            } catch (IOException e) {
+                // No console available (e.g. running in the background); ignore
+            }
+        }, "console");
+        console.setDaemon(true);
+        console.start();
+    }
+
+    //Prints how many clients are connected and waiting
+    private void printStatus() {
+        int connected;
+        int waiting;
+        synchronized (clients) {
+            connected = clients.size();
+        }
+        synchronized (waitingPlayers) {
+            waiting = waitingPlayers.size();
+        }
+        System.out.println("Connected clients: " + connected + " | Waiting for a game: " + waiting);
     }
 
 
@@ -206,8 +260,4 @@ public class Server {
     	
     	System.out.println("Server stopped.");
     }
-
-	public static void main(String[] args) {
-		new Server().startServer();
-	}
 }
