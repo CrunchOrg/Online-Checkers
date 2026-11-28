@@ -636,7 +636,7 @@ public class GameSession {
         
         message.setCurrentTurn(currentTurn);
         
-        message.setMessage("Game over!");
+        message.setMessage(getWinnerMessage());
 
         //Send message to both players
         player1.sendMessage(message);
@@ -646,6 +646,33 @@ public class GameSession {
         //CONSOLE MESSAGE STRICTLY FOR TESTING
         System.out.println("Game over!");
     }
+
+    //Builds the game over text so both players know who won
+private String getWinnerMessage() {
+    int redRemaining = 0;
+    int blackRemaining = 0;
+
+    for (int r = 0; r < 8; r++) {
+        for (int c = 0; c < 8; c++) {
+            int currentPiece = boardState[r][c];
+            if (currentPiece == RED || currentPiece == RED_KING) {
+                redRemaining++;
+            } else if (currentPiece == BLACK || currentPiece == BLACK_KING) {
+                blackRemaining++;
+            }
+        }
+    }
+
+    if (redRemaining == 0) {
+        return "Black wins! Red has no pieces left.";
+    }
+    if (blackRemaining == 0) {
+        return "Red wins! Black has no pieces left.";
+    }
+
+    // Otherwise both still have pieces, but neither can move
+    return "Draw! Neither player can move.";
+}
     
     //Handle a player disconnect 
     public synchronized void handlePlayerDisconnect(ClientHandler player) {
