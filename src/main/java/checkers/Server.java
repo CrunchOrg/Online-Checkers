@@ -7,6 +7,9 @@ import java.util.ArrayList;
 import java.util.LinkedList;
 import java.util.Queue;
 
+import java.io.BufferedReader;
+import java.io.InputStreamReader; //new
+
 public class Server {
 
     //Server variables
@@ -44,6 +47,12 @@ public class Server {
             running = true;
 
             System.out.println("Server started on port " + PORT);
+
+            //Close everything when the server is shut down
+            Runtime.getRuntime().addShutdownHook(new Thread(this::stopServer)); //Look into this
+            
+            //Listen for "stop" and "status" typed into the server console
+            startConsoleListener();
 
             //Begin accepting clients
             acceptConnections();
@@ -166,6 +175,47 @@ public class Server {
     	
     	String name = (client.getUsername() != null) ? client.getUsername() : "A player";
     	System.out.println(name + " disconnected" + (wasWaiting ? " while waiting for an opponent" : "") + ". Connected clients: " + remaining); 
+    }
+    
+  //Listens for commands typed into the server console
+    private void startConsoleListener() {
+        Thread console = new Thread(() -> {
+            BufferedReader reader = new BufferedReader(new InputStreamReader(System.in));
+            try {
+                String line;
+                while (running && (line = reader.readLine()) != null) {
+                    switch (line.trim().toLowerCase()) {
+                        case "stop":
+                            stopServer();
+                            return;
+                        case "status":
+                            printStatus();
+                            break;
+                        case "":
+                            break;
+                        default:
+                            System.out.println("Unknown command. Available: stop, status");
+                    }
+                }
+            } catch (IOException e) {
+                // No console available (e.g. running in the background); ignore
+            }
+        }, "console");
+        console.setDaemon(true);
+        console.start();
+    }
+
+    //Prints how many clients are connected and waiting
+    private void printStatus() {
+        int connected;
+        int waiting;
+        synchronized (clients) {
+            connected = clients.size();
+        }
+        synchronized (waitingPlayers) {
+            waiting = waitingPlayers.size();
+        }
+        System.out.println("Connected clients: " + connected + " | Waiting for a game: " + waiting);
     }
 
 
