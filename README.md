@@ -111,7 +111,6 @@ More detail:
 | `src/main/java/checkers/Client.java` | Asks for a username and server address, connects, listens for messages, sends move requests |
 | `src/main/java/checkers/GameBoard.java` | The client's Swing window and 8x8 board |
 | `src/main/java/checkers/BoardSquare.java` | One square: draws the checker and king crown, and turns clicks into move requests |
-| `src/main/java/org/` | The original single-machine game and early skeletons, kept as a reference; being removed (#20) |
 | `docs/` | Architecture and protocol documentation |
 | `pom.xml` | Maven build: Java 22, Gson, JUnit 5, and the `server`/`client` run targets |
 
