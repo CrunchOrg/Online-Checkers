@@ -48,15 +48,13 @@ public class Server {
 
             System.out.println("Server started on port " + PORT);
 
-            //Begin accepting clients
+            //Close everything when the server is shut down
             Runtime.getRuntime().addShutdownHook(new Thread(this::stopServer)); //Look into this
             
-            Runtime.getRuntime().addShutdownHook(new Thread(this::stopServer));
+            //Listen for "stop" and "status" typed into the server console
             startConsoleListener();
 
             //Begin accepting clients
-            acceptConnections();
-            
             acceptConnections();
 
         } catch (IOException e) {
