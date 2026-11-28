@@ -37,23 +37,46 @@ mvn test
 
 ## Run
 
-The server and the clients run on the same machine for the demo (the server listens on port **1234**).
+The server listens on port **1234**. Start the server first, then one client per player.
 
-1. Start the server in one terminal:
+1. Start the server:
 
    ```
    mvn compile exec:java@server
    ```
 
-2. Start a client in a second terminal, and a second client in a third:
+2. Start a client (once per player, each in its own terminal or on its own computer):
 
    ```
    mvn exec:java@client
    ```
 
-The server pairs every two clients that connect into their own game session, so a fifth and sixth client start a separate game.
+   The client asks for a **username**, then the **server address**:
+   - Server on the same computer: press Enter to keep `localhost`.
+   - Server on another computer: type that computer's IP address.
+
+The server pairs every two clients that connect into their own game session, in the order they connect. A third and fourth client start a separate game. Before reconnecting for a new game, close your old client windows, or the server may pair you with one of them.
 
 **From Eclipse:** File > Import > Maven > Existing Maven Projects, select this folder, then right-click `Server.java` > Run As > Java Application, and do the same for `Client.java` (once per player).
+
+**From VS Code:** open `Server.java` and click **Run** above `main`, then do the same for `Client.java` (once per player).
+
+### Server console commands
+
+Type these into the terminal where the server is running:
+
+| Command | Does |
+| --- | --- |
+| `status` | Shows how many clients are connected and how many are waiting for a game |
+| `stop` | Shuts the server down cleanly, closing every connection |
+
+### Playing across computers
+
+1. Start the server on the host computer and find its IP address: `ipconfig` (Windows), `hostname -I` (Linux), or `ipconfig getifaddr en0` (Mac).
+2. On each player's computer, start a client and type the host's IP at the server address prompt.
+3. Every computer has to be able to reach the host on port 1234:
+   - **Same network:** use the host's local IP. Some networks (campus Wi-Fi especially) block devices from connecting to each other. If it won't connect, put everyone on one phone hotspot.
+   - **Different networks (over the internet):** host the server somewhere reachable from the internet, with port 1234 open or forwarded to it. The team tested this with a self-hosted server: players on campus and at home played the same game.
 
 ## How it works
 
@@ -80,14 +103,15 @@ More detail:
 
 | Path | What |
 | --- | --- |
-| `src/main/java/checkers/Server.java` | Accepts connections on port 1234, pairs players, starts a `GameSession` per pair |
+| `src/main/java/checkers/Server.java` | Accepts connections on port 1234, pairs players, starts a `GameSession` per pair, and takes `status`/`stop` console commands |
 | `src/main/java/checkers/ClientHandler.java` | One per connected client, on its own thread: reads and writes that client's messages |
 | `src/main/java/checkers/GameSession.java` | One game: the authoritative board, turns, move validation, captures, kings, win detection |
 | `src/main/java/checkers/GameMessage.java` | The message format, serialized to JSON with Gson |
-| `src/main/java/checkers/Client.java` | Connects to the server, listens for messages, sends move requests |
+| `src/main/java/checkers/GameMessageTest.java` | Checks that every message type survives the JSON round trip (run its `main`) |
+| `src/main/java/checkers/Client.java` | Asks for a username and server address, connects, listens for messages, sends move requests |
 | `src/main/java/checkers/GameBoard.java` | The client's Swing window and 8x8 board |
-| `src/main/java/org/Checkers/checkers.java` | The original single-machine game, kept as a reference until its code has moved into the classes above |
-| `src/test/java/` | Unit tests for each phase's testing checkpoint (added as each phase lands) |
+| `src/main/java/checkers/BoardSquare.java` | One square: draws the checker and king crown, and turns clicks into move requests |
+| `src/main/java/org/` | The original single-machine game and early skeletons, kept as a reference; being removed (#20) |
 | `docs/` | Architecture and protocol documentation |
 | `pom.xml` | Maven build: Java 22, Gson, JUnit 5, and the `server`/`client` run targets |
 
