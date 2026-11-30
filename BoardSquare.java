@@ -43,12 +43,31 @@ public class BoardSquare extends JPanel {
         this.selected = selected;
         repaint();
     }
+    private boolean isOwnPiece(int piece) {
+        int playerNum = gameBoard.getMyPlayerNumber();
+        if (playerNum == GameBoard.TURN_RED) {
+            return piece == GameBoard.RED || piece == GameBoard.RED_KING;
+        }
+        if (playerNum == GameBoard.TURN_BLACK) {
+            return piece == GameBoard.BLACK || piece == GameBoard.BLACK_KING;
+        }
+        return false;
+    }
 
     public void handleSquareClick(int row, int col) {
         int piece = gameBoard.getPieceAt(row, col);
         int selectedRow = gameBoard.getSelectedRow();
         int selectedCol = gameBoard.getSelectedCol();
 
+        //immediately block selecting opponent's piece
+        if (piece != GameBoard.EMPTY && !isOwnPiece(piece)) {
+            gameBoard.showStatusMessage (
+                "Invalid Move",
+                "You cannot move that piece.",
+                JOptionPane.WARNING_MESSAGE
+            );
+            return;
+        }
         //first click: select any occupied square (server enforces turn and ownership)
         if (selectedRow == -1) {
             if (piece != GameBoard.EMPTY) {
