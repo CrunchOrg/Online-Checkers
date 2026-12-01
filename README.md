@@ -29,10 +29,10 @@ From the repository root:
 mvn compile
 ```
 
-Run the tests:
+Run the message tests (checks that every message type survives the JSON round trip):
 
 ```
-mvn test
+mvn compile exec:java -Dexec.mainClass=checkers.GameMessageTest
 ```
 
 ## Run
