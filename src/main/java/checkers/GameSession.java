@@ -297,7 +297,7 @@ public class GameSession {
 
         // Check whether the upcoming player has available moves
         if (!hasAvailableMoves(currentTurn)) {
-
+            int skippedPlayer = currentTurn;
             int nextTurn = (currentTurn == RED) ? BLACK : RED;
 
             // Check whether both players are unable to move
@@ -311,6 +311,13 @@ public class GameSession {
             	
                 currentTurn = nextTurn;
                 
+                String skippedColor = (skippedPlayer == RED) ? "Red" : "Black";
+                GameMessage skipMsg = new GameMessage(GameMessage.SKIP_TURN);
+                skipMsg.setCurrentTurn(currentTurn);
+                skipMsg.setMessage(skippedColor + " has no valid moves available. Turn skipped.");
+
+                player1.sendMessage(skipMsg);
+                player2.sendMessage(skipMsg);
             }
         }
     }
@@ -720,5 +727,4 @@ private String getWinnerMessage() {
         //CONSOLE MESSAGE STRICTLY FOR TESTING 
         System.out.println(disconnectedPlayer + " player disconnected. Game ended.");
     }
-}
-    
+}

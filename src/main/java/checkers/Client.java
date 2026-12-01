@@ -2,7 +2,6 @@ package checkers;
 
 import java.io.*;
 import java.net.Socket;
-import javax.swing.*;
 
 
 public class Client {
@@ -35,6 +34,7 @@ public class Client {
                 }
             } catch (IOException e) {
                 System.out.println("Lost connection to server");
+                GameBoard.showCustomDialog(gameBoard, "Connection Lost", "Lost connection to the server.");
             }
         });
         listener.setDaemon(true);
@@ -53,8 +53,15 @@ public class Client {
 
 
     public static void main(String[] args) {
-        String username = JOptionPane.showInputDialog("Enter your username:");
-        String serverAddress = JOptionPane.showInputDialog("Server address:", "localhost");// Change this to your server's address
+        String username = GameBoard.showCustomInputDialog(null, "Player Login", "Enter your username:", "");
+        if (username == null || username.isBlank()) {
+            return;
+        }
+        //String serverAddress = "localhost";
+        String serverAddress = GameBoard.showCustomInputDialog(null, "Server Connection", "Enter Server IP:", ""); // Change this to your server's address
+        if (serverAddress == null || serverAddress.isBlank()) {
+            return;
+        }
         int port = 1234; // Change this to your server's port
 
         try {
@@ -69,8 +76,7 @@ public class Client {
             connect.setUsername(username);
             client.sendMove(connect.toJson());
         } catch (IOException e) {
-            JOptionPane.showMessageDialog(null, "Could not connect to the server at " + serverAddress + ":" + port + ". Is the server running?");
+            GameBoard.showCustomDialog(null, "Connection Error", "Could not connect to the server at " + serverAddress + ": " + port + ". Is the server running?");
         }
     }
-
 }
