@@ -52,7 +52,7 @@ The server listens on port **1234**. Start the server first, then one client per
    ```
 
    The client asks for a **username**, then the **server address**:
-   - Server on the same computer: press Enter to keep `localhost`.
+   - Server on the same computer: type `localhost`.
    - Server on another computer: type that computer's IP address.
 
 The server pairs every two clients that connect into their own game session, in the order they connect. A third and fourth client start a separate game. Before reconnecting for a new game, close your old client windows, or the server may pair you with one of them.
